@@ -33,6 +33,7 @@ o.list = true
 o.fillchars:append({ vert = "│" })
 o.listchars:append({ tab = "  " })
 o.fillchars:append({ fold = " " })
+o.conceallevel = 1
 
 -- Fold
 o.foldmethod = "expr"

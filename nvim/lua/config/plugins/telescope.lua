@@ -21,6 +21,7 @@ return {
 	{
 		"nvim-telescope/telescope.nvim",
 		dependencies = { "nvim-lua/plenary.nvim" },
+		cmd = { "Telescope" },
 		keys = {
 			{ "tG", toggle_find_method },
 			{ "tl", "<cmd>Telescope oil<cr>" },
@@ -33,7 +34,7 @@ return {
 			{
 				"ti",
 				function()
-					builtin.lsp_document_symbols({ ignore_symbols = { "variable" } })
+					require("telescope.builtin").lsp_document_symbols({ ignore_symbols = { "variable" } })
 				end,
 			},
 		},
@@ -70,6 +71,7 @@ return {
 	},
 	{
 		"albenisolmos/telescope-oil.nvim",
+		cmd = { "Telescope" },
 		config = function()
 			require("telescope").load_extension("oil")
 		end,
@@ -77,6 +79,7 @@ return {
 	{
 		"nvim-telescope/telescope-fzf-native.nvim",
 		build = "make",
+		cmd = { "Telescope" },
 		config = function()
 			require("telescope").load_extension("fzf")
 		end,

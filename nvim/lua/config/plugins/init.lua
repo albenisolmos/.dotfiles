@@ -5,10 +5,38 @@ return {
 	{ "j-hui/fidget.nvim", config = true },
 	{ "tpope/vim-fugitive", cmd = { "Git" } },
 	{ "mbbill/undotree", lazy = true },
-	{ "albenisolmos/center.nvim", config = true },
+	{
+		"shortcuts/no-neck-pain.nvim",
+		cmd = { "NoNeckPain" },
+		keys = {
+			{ "<leader>np", "<cmd>NoNeckPain<cr>" },
+		},
+		config = function()
+			require("no-neck-pain").setup({
+				buffers = {
+					wo = {
+						fillchars = "eob: ,vert: ",
+					},
+				},
+			})
+		end,
+	},
+	{
+		"obsidian-nvim/obsidian.nvim",
+		version = "*",
+		opts = {
+			frontmatter = { enabled = false }, -- globally
+			legacy_commands = false,
+			workspaces = {
+				{
+					name = "olmos-notes",
+					path = "C:\\Users\\alben\\OneDrive\\Documentos\\olmos-notes",
+				},
+			},
+		},
+	},
 	{ "m4xshen/smartcolumn.nvim", config = true },
-	{ "lambdalisue/suda.vim", lazy = true },
-	"tpope/vim-obsession",
+	{ "lambdalisue/suda.vim", cmd = { "Suda" } },
 	"tpope/vim-repeat",
 	-- Pairs
 	{ "yorickpeterse/nvim-tree-pairs", config = true },

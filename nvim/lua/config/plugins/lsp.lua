@@ -1,7 +1,11 @@
 return {
-	{ "williamboman/mason.nvim", config = true },
+	{ "williamboman/mason.nvim" },
+	{ "neovim/nvim-lspconfig" },
 	{
 		"williamboman/mason-lspconfig.nvim",
+		keymap = {
+			["<C-e>"] = { "hide", "show" },
+		},
 		config = function()
 			local clients = require("config").lsp_clients
 			local lspconfig = vim.lsp.config

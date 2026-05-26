@@ -1,32 +1,18 @@
 local unpack = table.unpack or unpack
 local opt = vim.o
 local calls = {}
-local M = {
+
+local DEFAULT_PROPERTIES = {
 	statusline = "medium",
 	border = "rounded",
 	lsp_clients = {},
 	emmet_filetypes = {},
 }
 
-local function set_status(statusln, cmdln)
-	opt.laststatus = statusln
-	opt.cmdheight = cmdln
-
-	if cmdln > 0 then
-		opt.showmode = true
-	else
-		vim.api.nvim_set_hl(0, "MsgArea", { link = "Statusline" })
-	end
-
-	if statusln == 0 then
-		vim.cmd("set statusline=%{repeat('─',winwidth('.'))}")
-	end
-end
-
 local statuslines = {
-	minimal = { 0, 1 },
-	medium = { 3, 0 },
-	full = { 3, 1 },
+	minimal = { 0, 1 }, -- only cmdline
+	medium = { 3, 0 }, -- only statusline
+	full = { 3, 1 }, -- cmdline and statusline
 }
 
 local properties = {
@@ -59,20 +45,21 @@ local properties = {
 	end,
 }
 
-function M.init(args)
+function DEFAULT_PROPERTIES.init(args)
 	for key, value in pairs(args) do
 		assert(properties[key], "Invalid config key: " .. key)
 		if properties[key] then
-			M[key] = value
+			DEFAULT_PROPERTIES[key] = value
 			if type(properties[key]) == "function" then
 				properties[key](value)
 			end
 		end
 	end
 
+	require("config.keymaps")
 	require("config.statusline")
-	require("config.start")
-	require("config.configs")
+	--require("config.start")
+	require("config.options")
 	require("config.autocmds")
 	require("config.lazy")
 
@@ -81,8 +68,8 @@ function M.init(args)
 	end
 end
 
-return setmetatable(M, {
+return setmetatable(DEFAULT_PROPERTIES, {
 	__call = function(_, ...)
-		M.init(...)
+		DEFAULT_PROPERTIES.init(...)
 	end,
 })
