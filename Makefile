@@ -28,9 +28,8 @@ lf:
 
 autohotkey:
 ifeq ("$(OS)","Windows_NT")
-	new-item -itemtype HardLink -path "$(DOCUMENTS_DIR)\AutoHotkey" -name user_config.ahk -value $(CURDIR)/autohotkey/user_config.ahk
-	new-item -itemtype HardLink -path "$(DOCUMENTS_DIR)\AutoHotkey" -name window.ahk -value $(CURDIR)/autohotkey/window.ahk
-	new-item -itemtype HardLink -path "$(DOCUMENTS_DIR)\AutoHotkey" -name mouse.ahk -value $(CURDIR)/autohotkey/mouse.ahk
+	new-item -itemtype HardLink -path "C:\Users\alben\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\user_config.ahk" -value  $(CURDIR)/autohotkey/user_config.ahk
+	new-item -itemtype HardLink -path "$(USERPROFILE)\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\desktop_switcher.ahk" -value $(CURDIR)/autohotkey/desktop_switcher.ahk
 else
 	echo "'autohotkey' is not supported on Linux."
 endif
