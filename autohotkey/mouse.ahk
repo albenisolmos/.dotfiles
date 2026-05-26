@@ -1,77 +1,107 @@
-﻿; Script para AutoHotkey - Remapeo inteligente del 4to botón del mouse
-; Revit: Botón 4 = Shift
-; InDesign: Botón 4 = Espacio
-; Otras aplicaciones: Comportamiento normal
+;;
+;; Manage button 5 and 6 of mouse by application
+;;
 
-#Persistent
-#SingleInstance force
-; Hotkey: Ctrl+Alt+Space
-#t::
-	WinGet, ExStyle, ExStyle, A ; Get the Extended Style of the active window.
-        If !(ExStyle & 0x00000080) ; Check if the window is NOT set to be on all desktops.
-            WinSet, ExStyle, 0x00000080, A ; Make the active window visible on all desktops.
-        Else ; If the window IS already on all desktops...
-            WinSet, ExStyle, -0x00000080, A ; Remove the flag and make it appear only on the current desktop.
-    Return
-
-; Revit - Botón 4 como Shift
-;#If WinActive("ahk_exe Revit.exe")
-;	XButton1::
-;        Send {Shift Down}
-;        Sleep 10
-;        Send {MButton Down}
-;        Return
-;
-;    XButton1 Up::
-;        Send {MButton Up}
-;        Sleep 10
-;        Send {Shift Up}
-;		Return
-;
-;    XButton2::MButton
-;#If
-
-; Sketchup - Boton 4 como Shift
-#If WinActive("ahk_exe Revit.exe")
-    XButton1::
+XButton1::
+    if WinActive("ahk_exe Revit.exe")
+    {
+        ; Simular Shift + MButton
         SendInput {Shift Down}
-        Sleep 30
         SendInput {MButton Down}
-        Return
-
-    XButton1 Up::
+        KeyWait XButton1
         SendInput {MButton Up}
-        Sleep 30
         SendInput {Shift Up}
-        Return
-
-    XButton2::MButton
-#If
-
-; InDesign - Botón 4 como Barra Espaciadora
-#If WinActive("ahk_exe InDesign.exe")
- XButton1::
-        Send {Space Down}
-        Sleep 20
+    }
+    else if WinActive("ahk_exe InDesign.exe")
+    {
+        ; Simular Space + LButton
+        Send {Space Down}      ; Send (en lugar de SendInput) para compatibilidad con InDesign
         Send {LButton Down}
-        KeyWait, XButton1
-        Return
-        
-    XButton1 Up::
+        KeyWait XButton1
         Send {LButton Up}
-        Sleep 10
         Send {Space Up}
-    Return
-    XButton2::Send {Alt Down}
-    XButton2 Up::Send {Alt Up}
-#If
+    }
+    else if WinActive("ahk_exe Sketchup.exe")
+    {
+        ; Simular Shift + MButton
+        SendInput {Shift Down}
+        SendInput {MButton Down}
+        KeyWait XButton1
+        SendInput {MButton Up}
+        SendInput {Shift Up}
+    }
+    else
+    {
+        ; En cualquier otra ventana, comportamiento normal del botón
+        SendInput {XButton1}
+    }
+    return
 
-; Opcional: Restaurar función original en otras aplicaciones
-#If !(WinActive("ahk_exe Revit.exe") || WinActive("ahk_exe InDesign.exe"))
-    XButton1::Send {Control Down}
-    XButton1 Up::Send {Control Up}
-    XButton2::Send {Alt Down}
-    XButton2 Up::Send {Alt Up}
-    ; El botón mantiene su función predeterminada
-    ; (No es necesario agregar código aquí)
-#If
+XButton2::
+    if WinActive("ahk_exe Revit.exe")
+    {
+        ; En Revit: enviar clic central directamente
+        SendInput {MButton}
+    }
+    else if WinActive("ahk_exe InDesign.exe") or WinActive("ahk_exe Sketchup.exe")
+    {
+        ; En InDesign y Sketchup: simular Alt (mantener presionado)
+        SendInput {Alt Down}
+        KeyWait XButton2
+        SendInput {Alt Up}
+    }
+    else
+    {
+        ; En cualquier otra ventana, comportamiento normal
+        SendInput {XButton2}
+    }
+    return
+
+;;
+;; Set gestures with mouse: drag and resize anywhere on the window
+;;
+
+; Drag window anywhere
+#LButton::
+    CoordMode, Mouse
+    MouseGetPos, EWD_MouseStartX, EWD_MouseStartY, EWD_MouseWin
+    WinGetPos, EWD_OriginalPosX, EWD_OriginalPosY,,, % wTitle := "ahk_id " EWD_MouseWin
+    mv_mode = mv
+    SetTimer, EWD_WatchMouse, 10
+return
+
+; Resize window
+#RButton::
+    CoordMode, Mouse
+    MouseGetPos, EWD_MouseStartX, EWD_MouseStartY, EWD_MouseWin
+    WinGetPos, ,, EWD_OriginalPosX, EWD_OriginalPosY, % wTitle := "ahk_id " EWD_MouseWin
+    mv_mode = sz
+    SetTimer, EWD_WatchMouse, 10
+return
+
+; Function for move and resize windows
+EWD_WatchMouse:
+    CoordMode, Mouse
+    MouseGetPos, EWD_MouseX, EWD_MouseY
+    SetWinDelay, -1   ; Makes the below move faster/smoother.
+    if mv_mode = mv 
+    {
+        GetKeyState, EWD_MButtonState, LButton, P
+        WinGetPos, EWD_WinX, EWD_WinY,,, %wTitle%
+        WinMove, %wTitle%,, EWD_WinX + EWD_MouseX - EWD_MouseStartX, EWD_WinY + EWD_MouseY - EWD_MouseStartY
+    }
+    if mv_mode = sz 
+    {
+        GetKeyState, EWD_MButtonState, RButton, P
+        WinGetPos, ,, Width, Height, %wTitle%
+        WinMove, %wTitle%,,,, Width + EWD_MouseX - EWD_MouseStartX, Height + EWD_MouseY - EWD_MouseStartY
+    }
+    if EWD_MButtonState = U 
+    {
+        SetTimer, EWD_WatchMouse, off
+        return
+    }
+    EWD_MouseStartX := EWD_MouseX
+    EWD_MouseStartY := EWD_MouseY
+    WinActivate %wTitle%
+return
