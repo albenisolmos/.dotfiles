@@ -12,28 +12,12 @@ end
 
 return {
 	{
-		dir = "~/Dev/soluna.nvim",
-		lazy = false,
-		priority = 1000,
-		config = function()
-			--[[
-		require("soluna").setup({
-			dynamic_color = true,
-			statusline_style = "none",
-			style_msgarea = false,
-		})
-
-		vim.cmd("colorscheme sol-black")
-		]]
-		end,
-	},
-	{
 		"kyza0d/xeno.nvim",
 		lazy = false,
 		priority = 1000,
 		config = function()
 			require("xeno").new_theme("sol", {
-				base = "#000000",
+				background = "#000000",
 				accent = "#BB4430",
 			})
 
@@ -41,9 +25,9 @@ return {
 
 			hl(0, "StatusLine", { bg = nil })
 			hl(0, "NormalNC", { bg = nil })
-			hl(0, "NormalFloat", { bg = nil })
-			hl(0, "FloatBorder", { bg = nil })
-			hl(0, "FloatShadow", { bg = nil })
+			hl(0, "NormalFloat", { bg = "#101010" })
+			hl(0, "FloatBorder", { bg = "#101010" })
+			hl(0, "FloatShadow", { bg = "#050505" })
 			hl(0, "TabLine", { bg = nil })
 			hl(0, "TabLineFill", { bg = nil })
 			hl(0, "TabLineSel", {
@@ -53,10 +37,26 @@ return {
 			})
 			link("TelescopeNormal", "NormalFloat")
 			link("TelescopeBorder", "FloatBorder")
+			link("TelescopePromptBorder", "FloatBorder")
+			link("TelescopeResultsBorder", "FloatBorder")
+			link("TelescopePreviewBorder", "FloatBorder")
+			link("TelescopeResultsNormal", "NormalFloat")
+			link("TelescopePromptPrefix", "NormalFloat")
 			link("TelescopePromptCounter", "Comment")
+			link("TelescopePromptTitle", "NormalFloat")
+			link("TelescopePromptNormal", "NormalFloat")
+			link("TelescopeTitle", "NormalFloat")
+			link("TelescopeSelectionCaret", "TelescopeSelection")
 			link("FloatermBorder", "FloatBorder")
 			link("Floaterm", "NormalFloat")
-			link("TelescopeTitle", "Normal")
+
+			vim.api.nvim_create_autocmd("FileType", {
+				pattern = "TelescopePrompt",
+				callback = function()
+					-- Obliga a que CursorLine se vea exactamente igual que tu prompt
+					vim.cmd("setlocal winhl=CursorLine:TelescopePromptNormal")
+				end,
+			})
 		end,
 	},
 }

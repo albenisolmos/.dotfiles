@@ -39,26 +39,23 @@ return {
 			},
 		},
 		config = function()
-			builtin = require("telescope.builtin")
+			local builtin = require("telescope.builtin")
+			local themes = require("telescope.themes")
 
 			require("telescope").setup({
-				defaults = {
+				defaults = themes.get_dropdown({
+					borderchars = { " ", " ", " ", " ", " ", " ", " ", " " },
 					preview = false,
 					file_ignore_patterns = {
 						"node_modules",
 						".git",
 					},
-				},
+				}),
 				pickers = {
-					git_files = { theme = "dropdown", hidden = true },
-					oldfiles = { theme = "dropdown" },
-					find_files = { theme = "dropdown", hidden = true },
-					buffers = { theme = "dropdown" },
-					live_grep = { theme = "dropdown" },
-					lsp_document_symbols = { theme = "dropdown" },
+					git_files = { hidden = true },
+					find_files = { hidden = true },
 				},
 				extensions = {
-					oil = { theme = "dropdown" },
 					fzf = {
 						fuzzy = true,
 						override_generic_sorter = true,

@@ -60,6 +60,7 @@ function DEFAULT_PROPERTIES.init(args)
 	require("config.statusline")
 	--require("config.start")
 	require("config.options")
+	require("config.treesitter")
 	require("config.autocmds")
 	require("config.lazy")
 
