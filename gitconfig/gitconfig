@@ -1,0 +1,9 @@
+[user]
+	email = albenisolmos88@gmail.com
+	name = albenisolmos
+[credential]
+	helper = manager
+[core]
+	autocrlf = false
+	eol = lf
+	askpass = git-gui--askpass

@@ -10,7 +10,7 @@ PROFILE_NAME := $(shell powershell -Command "echo 'Split-Path -Leaf $$profile'")
 DOCUMENTS_DIR := $(shell powershell -Command "[Environment]::GetFolderPath([Environment+SpecialFolder]::MyDocuments)")
 endif
 
-.PHONY: all clean nvim clean-nvim powershell clean-powershell lf clean-lf autohotkey clean-autohotkey wezterm clean-wezterm test
+.PHONY: all clean nvim clean-nvim powershell clean-powershell lf clean-lf autohotkey clean-autohotkey wezterm clean-wezterm gitconfig clean-gitconfig test
 
 all: nvim powershell autohotkey lf wezterm
 	@echo "$(OK_MSG)"
@@ -68,4 +68,21 @@ ifeq ("$(OS)","Windows_NT")
 	@echo "$(OK_MSG)"
 else
 	@echo "$(ERR) '$@' is not supported on Linux."
+endif
+
+gitconfig:
+ifeq ("$(OS)","Windows_NT")
+	new-item -itemtype hardLink -path "$(USERPROFILE)" -name ".gitconfig.lua" -value $(CURDIR)/gitconfig/gitconfig.lua
+	@echo "$(OK_MSG)"
+else
+	ln -s $(CURDIR)/gitconfig/gitconfig $(HOME)/.gitconfig
+endif
+
+clean-gitconfig:
+ifeq ("$(OS)","Windows_NT")
+	remove-item -path "$(USERPROFILE)\.gitconfig" -force -erroraction silentlycontinue
+	@echo "$(OK_MSG)"
+else
+	rm $(HOME)/.gitconfig
+	@echo "$(OK_MSG)"
 endif
