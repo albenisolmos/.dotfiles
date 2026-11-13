@@ -6,6 +6,7 @@
 
 #Include %A_ScriptDir%\desktop_switcher.ahk
 #Include %A_ScriptDir%\mouse.ahk
+#Include %A_ScriptDir%\focus_app.ahk
 
 #Persistent
 #SingleInstance force
@@ -25,17 +26,17 @@ if not (A_IsAdmin or RegExMatch(full_command_line, " /restart(?!\S)"))
 }
 
 ; Switch
-#q::switchDesktopByNumber(1)
-#w::switchDesktopByNumber(2)
-#e::switchDesktopByNumber(3)
-#r::switchDesktopByNumber(4)
+^#q::switchDesktopByNumber(1)
+^#w::switchDesktopByNumber(2)
+^#e::switchDesktopByNumber(3)
+^#r::switchDesktopByNumber(4)
 ; Move
-^#q::MoveCurrentWindowToDesktop(1)
-^#w::MoveCurrentWindowToDesktop(2)
-^#e::MoveCurrentWindowToDesktop(3)
-^#r::MoveCurrentWindowToDesktop(4)
+;^#q::MoveCurrentWindowToDesktop(1)
+;^#w::MoveCurrentWindowToDesktop(2)
+;^#e::MoveCurrentWindowToDesktop(3)
+;^#r::MoveCurrentWindowToDesktop(4)
 ; Window management
-#f::WinSet, AlwaysOnTop, , A
+#t::WinSet, AlwaysOnTop, , A
 #a::WinMaximize, A
 #s::WinMinimize, A
 #d::WinClose, A

@@ -30,6 +30,15 @@ XButton1::
         SendInput {MButton Up}
         SendInput {Shift Up}
     }
+    else if WinActive("ahk_exe Affinity.exe")
+    {
+        ; Simular Shift + MButton
+        SendInput {Control Down}
+        SendInput {MButton Down}
+        KeyWait XButton1
+        SendInput {MButton Up}
+        SendInput {Control Up}
+    }
     else
     {
         ; En cualquier otra ventana, comportamiento normal del botón
