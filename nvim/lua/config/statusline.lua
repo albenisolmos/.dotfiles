@@ -1,36 +1,23 @@
 local api = vim.api
 
-local colors = {
-	normal = "#626262",
-	insert = "#FFAD57",
-	visual = "#B16286",
-	cmd = "#B16286",
-}
-
-local color_for_modes = {
-	i = colors.insert,
-	v = colors.visual,
-	c = colors.cmd,
-}
-
 local mode_map = {
 	["n"] = "N",
-	["no"] = "n·operator pending",
+	["no"] = "NOPERATOR",
 	["v"] = "V",
-	["V"] = "V·Line",
-	[""] = "❑", -- V Block
-	["s"] = "Select",
-	["S"] = "S·Line",
-	[""] = "S·Block",
-	["i"] = "✎",
+	["V"] = "VLINE",
+	[""] = "VBLOCK",
+	["s"] = "SELECT",
+	["S"] = "SLINE",
+	[""] = "SBLOCK",
+	["i"] = "I",
 	["R"] = "R",
-	["Rv"] = "V·Replace",
+	["Rv"] = "VREPLACE",
 	["c"] = "CMD",
-	["cv"] = "Vim Ex",
+	["cv"] = "VIM EX",
 	["ce"] = "EX",
-	["r"] = "Prompt",
+	["r"] = "PROMPT",
 	["rm"] = "MORE",
-	["r?"] = "Confirm",
+	["r?"] = "CONFIRM",
 	["!"] = "!",
 	["t"] = "</>",
 }
@@ -40,23 +27,26 @@ local function hl(group, text)
 	return string.format("%%#%s#%s%%*", group, text)
 end
 
-local function get_git_branch_system()
-	-- Run git command to get branch name
+local function branch()
+	local branch = nil
 	local result = vim.system({ "git", "branch", "--show-current" }, {
 		cwd = vim.fn.getcwd(),
 		text = true,
 	}):wait()
 
 	if result.code == 0 and result.stdout and result.stdout ~= "" then
-		-- Trim whitespace and return
-		return vim.trim(result.stdout)
+		branch = vim.trim(result.stdout) -- Trim whitespace
 	end
 
-	return nil
+	return branch and " ⌥ " .. branch or ""
 end
 
 local function lsp()
 	local count = {}
+	local errors = ""
+	local warnings = ""
+	local hints = ""
+	local info = ""
 	local levels = {
 		errors = "Error",
 		warnings = "Warn",
@@ -67,11 +57,6 @@ local function lsp()
 	for k, level in pairs(levels) do
 		count[k] = vim.tbl_count(vim.diagnostic.get(0, { severity = level }))
 	end
-
-	local errors = ""
-	local warnings = ""
-	local hints = ""
-	local info = ""
 
 	if count["errors"] ~= 0 then
 		errors = hl("LspDiagnosticsSignError", " ✖ " .. count["errors"])
@@ -89,22 +74,30 @@ local function lsp()
 	return table.concat({ errors, warnings, hints, info })
 end
 
+local function fileformat()
+	local ff = vim.bo.fileformat
+	return ff == "unix" and "𝕏 " .. ff or "田 " .. ff
+end
+
+local function mode()
+	local new_mode = api.nvim_get_mode().mode
+	return "[" .. (mode_map[new_mode] or new_mode) .. "]"
+end
+
 local function statusline()
 	local padding = " "
-	local new_mode = api.nvim_get_mode().mode
-	local branch = get_git_branch_system()
-	branch = branch and " ⌥ " .. branch or ""
 
 	return table.concat({
 		padding,
-		mode_map[new_mode] or new_mode,
+		mode(),
 		padding,
 		" %f\z
 		%( %R%)%( %H%)%( %M%)\z",
 		"%=", -- right side
 		lsp(),
 		padding,
-		branch,
+		fileformat(),
+		branch(),
 		padding,
 		"  ",
 		"%{fnamemodify(getcwd(),':t')}",
